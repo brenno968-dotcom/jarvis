@@ -49,7 +49,7 @@ afterEach(async () => banco.end());
 const tarefasProativas = async () => (await banco.query(`select * from tarefas where agente = 'proativo' order by criado_em`)).rows;
 
 describe('proativo: quando NÃO roda', () => {
-  it('ligado=false (padrão do regras.yaml): não chama o cérebro nem cria nada', async () => {
+  it('ligado=false (padrão dos testes): não chama o cérebro nem cria nada', async () => {
     const regras = regrasTeste();
     expect(regras.proativo.ligado).toBe(false);
     const vistos: string[] = [];
