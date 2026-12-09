@@ -368,6 +368,18 @@ describe('Fase 1 — teste diário das chaves', () => {
     expect(av.rows[0].t).toContain('supabase');
     expect(await testarChavesSeVencido(opcoes(reg))).toBe(false);
     expect(await testarChavesSeVencido(opcoes(reg), Date.now() + 25 * 3600 * 1000)).toBe(true);
+    // continua falhando no dia seguinte: não repete o aviso
+    const av2 = await banco.query(`select conteudo->>'texto' as t from avisos where conteudo->>'texto' like 'Teste diário:%'`);
+    expect(av2.rows).toHaveLength(1);
+    // voltou a funcionar: avisa uma vez
+    const regOk = new RegistroAdaptadores()
+      .registrar(adaptadorTeste)
+      .registrar(criarAdaptadorVercel({ fetchImpl: fetchFalso([['GET', '/v2/user', () => [200, {}]]]).f }))
+      .registrar(criarAdaptadorSupabase({ fetchImpl: fetchFalso([['GET', '/v1/projects', () => [200, []]]]).f }));
+    await testarChaves(opcoes(regOk));
+    const av3 = await banco.query(`select conteudo->>'texto' as t from avisos where conteudo->>'texto' like 'Teste diário:%' order by 1`);
+    expect(av3.rows.map((x) => x.t).some((t: string) => t.includes('supabase voltou a funcionar'))).toBe(true);
+    expect(av3.rows).toHaveLength(2);
   });
 });
 
