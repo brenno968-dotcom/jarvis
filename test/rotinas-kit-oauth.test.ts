@@ -61,7 +61,7 @@ describe('rotinas agendadas', () => {
 
   it('o ciclo de rotinas roda tudo na primeira vez e nada na segunda', async () => {
     const a = await rodarAgendadas(banco, regras);
-    // item 829: `proativo` vem desligado no regras.yaml e não entra na conta
+    // item 829: `proativo` vem desligado nos testes (test/ajuda.ts) e não entra na conta
     const { proativo: _p1, ...aa } = a;
     expect(_p1).toBe(false);
     expect(Object.values(aa).every(Boolean)).toBe(true);

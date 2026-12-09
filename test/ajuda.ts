@@ -43,10 +43,11 @@ export async function temPgvector(): Promise<boolean> {
 }
 
 export function regrasTeste(sobrescrever: (texto: string) => string = (t) => t): Regras {
-  const texto = readFileSync(join(RAIZ, 'config/regras.yaml'), 'utf8').replace(
-    '"<numero_do_breno>"',
-    '"+55 62 99999-0000"',
-  );
+  // Os testes partem do agente proativo DESLIGADO (em produção ele foi ligado no PR #22);
+  // quem precisa dele ligado usa `regrasLigado()` em test/proativo.test.ts.
+  const texto = readFileSync(join(RAIZ, 'config/regras.yaml'), 'utf8')
+    .replace('"<numero_do_breno>"', '"+55 62 99999-0000"')
+    .replace('proativo:\n  ligado: true', 'proativo:\n  ligado: false');
   return lerRegrasDeTexto(sobrescrever(texto));
 }
 
