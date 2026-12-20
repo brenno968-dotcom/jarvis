@@ -46,12 +46,12 @@ export const esquemaRegras = z
       espera_maxima_segundos: z.number().positive(),
     }),
     // item 792: escada de modelos + fallback e LoopGuard (opcionais: sem a seção valem os padrões do código)
-    modelos: esquemaModelos.default({}),
-    loop_guard: esquemaLoopGuard.default({}),
+    modelos: esquemaModelos.prefault({}),
+    loop_guard: esquemaLoopGuard.prefault({}),
     // item 829: agente proativo (desligado por padrão)
-    proativo: esquemaProativo.default({}),
+    proativo: esquemaProativo.prefault({}),
     // item 845: extrator de fatos duráveis (ligado por padrão)
-    fatos: esquemaFatos.default({}),
+    fatos: esquemaFatos.prefault({}),
     emergencia: z.object({
       comando_whatsapp: z.string().min(1),
       revogar_tokens: z.array(z.string()),

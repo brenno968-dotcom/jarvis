@@ -1,0 +1,15 @@
+# Trava de senhas (item 4484): o repositório é público, então nenhum valor secreto pode entrar, nem em teste.
+# Regras padrão do gitleaks. Abaixo, só os valores INVENTADOS que os testes usam, um a um.
+# Apareceu um novo? Chave de verdade: troque a chave no serviço e tire do código. Valor inventado: acrescente aqui.
+title = "Jarvis"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Valores inventados dos testes"
+regexes = [
+  '''sk_live_abcdefghijklmnop1234''',
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\.abc123def456''',
+  '''sk_teste_9f8e7d6c5b4a_NAO_PODE_VAZAR''',
+]

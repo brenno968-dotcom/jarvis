@@ -149,7 +149,7 @@ async function tarefaAprovada(chave = 'conta-1') {
       agente: 'jarvis_infra',
       acao: 'criar_conta',
       plataforma: 'plataforma_teste',
-      parametros: { email: 'brenno.968+cadastros@gmail.com' },
+      parametros: { email: 'cadastros@example.com' },
       idempotencyKey: chave,
       resumo: 'Criar conta na plataforma de teste',
     },

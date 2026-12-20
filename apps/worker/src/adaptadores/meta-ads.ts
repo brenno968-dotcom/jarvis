@@ -16,7 +16,7 @@ const paramsLer = z.object({
 });
 
 const paramsPausar = z.object({
-  campanha_id: z.string().uuid(),
+  campanha_id: z.guid(),
   id_externo: z.string().regex(/^\d+$/),
   token_segredo: nomeSegredo.default(TOKEN_META),
 });

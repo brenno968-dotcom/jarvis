@@ -11,7 +11,8 @@
     "test": "vitest run",
     "worker": "npm run start -w @jarvis/worker",
     "migrar": "tsx scripts/migrar.ts",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run -s senhas",
+    "senhas": "bash scripts/senhas.sh",
     "skills:importar": "tsx scripts/skills-importar.ts"
   },
   "devDependencies": {

@@ -43,7 +43,7 @@ const faixa = z.object({
   cache_escrita: numero,
   cache_escrita_1h: numero.optional(),
 });
-const esquemaPrecos = z.record(faixa.extend({ acima_100k: faixa.optional() }));
+const esquemaPrecos = z.record(z.string(), faixa.extend({ acima_100k: faixa.optional() }));
 
 type Ambiente = Record<string, string | undefined>;
 

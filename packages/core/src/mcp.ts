@@ -170,9 +170,9 @@ export function temChaveSuspeita(o: unknown): string | null {
 const argsCriar = z.object({
   acao: z.string().regex(/^[a-z0-9_]+$/),
   plataforma: z.string().regex(/^[a-z0-9_]+$/),
-  parametros: z.record(z.unknown()).default({}),
+  parametros: z.record(z.string(), z.unknown()).default({}),
   resumo: z.string().max(500).optional(),
-  empresa_id: z.string().uuid(),
+  empresa_id: z.guid(),
   chave: z.string().max(200).optional(),
 });
 
@@ -180,8 +180,8 @@ const origemMemoria = z.enum(ORIGENS_MEMORIA);
 
 const argsMemoriaBuscar = z.object({
   consulta: z.string().min(1).max(2000),
-  empresa_id: z.string().uuid().optional(),
-  negocio_id: z.string().uuid().optional(),
+  empresa_id: z.guid().optional(),
+  negocio_id: z.guid().optional(),
   origem: origemMemoria.optional(),
   limite: z.number().int().min(1).max(50).default(10),
 });
@@ -190,17 +190,17 @@ const argsMemoriaGravar = z.object({
   texto: z.string().min(1).max(100_000),
   origem: origemMemoria,
   referencia: z.string().max(500).optional(),
-  empresa_id: z.string().uuid().optional(),
-  negocio_id: z.string().uuid().optional(),
-  metadados: z.record(z.unknown()).default({}),
+  empresa_id: z.guid().optional(),
+  negocio_id: z.guid().optional(),
+  metadados: z.record(z.string(), z.unknown()).default({}),
 });
 
 const dataIso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'data inválida (use ISO 8601)');
 const argsFatos = z.object({
   categoria: z.enum(CATEGORIAS_FATO).optional(),
   consulta: z.string().min(1).max(2000).optional(),
-  empresa_id: z.string().uuid().optional(),
-  negocio_id: z.string().uuid().optional(),
+  empresa_id: z.guid().optional(),
+  negocio_id: z.guid().optional(),
   incluir_substituidos: z.boolean().default(false),
   limite: z.number().int().min(1).max(50).default(20),
 });
@@ -233,7 +233,7 @@ async function chamar(banco: Banco, regras: Regras, nome: string, args: Record<s
       return r.rows;
     }
     case 'jarvis_consultar_tarefa': {
-      const { id } = z.object({ id: z.string().uuid() }).parse(args);
+      const { id } = z.object({ id: z.guid() }).parse(args);
       const t = await buscarTarefa(banco, id);
       if (!t) throw new Error('tarefa não encontrada');
       return t;
@@ -265,7 +265,7 @@ async function chamar(banco: Banco, regras: Regras, nome: string, args: Record<s
       };
     }
     case 'jarvis_propor_plano': {
-      const a = z.object({ empresa_id: z.string().uuid(), nome_negocio: z.string().min(3).max(120), plano: z.record(z.unknown()) }).parse(args);
+      const a = z.object({ empresa_id: z.guid(), nome_negocio: z.string().min(3).max(120), plano: z.record(z.string(), z.unknown()) }).parse(args);
       const suspeita = temChaveSuspeita(a.plano);
       if (suspeita) throw new Error(`o plano tem "${suspeita}", que parece um segredo: use só nomes de segredos`);
       const validado = validarPlano(a.plano, regras);

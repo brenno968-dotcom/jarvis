@@ -1,6 +1,8 @@
 # Jarvis — Relatório de passagem (STATUS)
 
 > **20/12/2026 (item 4484 do Nexus):** Next.js do painel de 15.5.29 para 15.5.31, com a correção oficial de segurança de 15/12/2026. Só o `next` e as peças dele mudaram. Volta: imagem `jarvis-painel:rollback-4484` no VPS.
+>
+> **Repositório público, por decisão do Breno (20/12/2026).** `npm run lint` (e o CI) reprova se achar chave, senha ou token no código (`scripts/senhas.sh`, gitleaks). A `zod` passou para 4.6.7, também por segurança.
 
 > Atualizado em 10/11/2026, ao fim da sessão feita na conversa do claude.ai (Projeto NEXUS).
 > Quem continuar: leia `CLAUDE.md`, `docs/JARVIS.md` e este arquivo inteiro antes de mexer em qualquer coisa.
