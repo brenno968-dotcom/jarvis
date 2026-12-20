@@ -78,9 +78,15 @@ echo "== 4. Container na rede do Caddy"
 REDE=$(docker inspect "$CADDY" -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' | awk '{print $1}')
 [ -n "$REDE" ] || erro "não achei a rede do Caddy"
 docker rm -f jarvis-painel >/dev/null 2>&1 || true
-docker run -d --name jarvis-painel --restart unless-stopped --network "$REDE" --memory 768m --cpus 1 \
+docker create --name jarvis-painel --restart unless-stopped --network "$REDE" --memory 768m --cpus 1 \
   --env-file "$PENV" --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \
   jarvis-painel:latest >/dev/null
+# Rede interna: é por ela que o painel chega ao banco (nexus-db) e ao openjarvis. Entra antes de ligar o painel.
+INTERNA=${INTERNA:-jarvis-interna}
+if docker network inspect "$INTERNA" >/dev/null 2>&1; then
+  [ "$INTERNA" = "$REDE" ] || docker network connect "$INTERNA" jarvis-painel
+else echo "   AVISO: não achei a rede $INTERNA; o painel sobe sem banco interno nem openjarvis"; fi
+docker start jarvis-painel >/dev/null
 
 echo "== 5. Domínio no Caddy ($DOMINIO)"
 if ! grep -q '>>> Jarvis' "$CADDYFILE"; then
