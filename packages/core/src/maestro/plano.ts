@@ -15,7 +15,7 @@ export const esquemaEtapa = z.object({
   nivel_semaforo: z.enum(['verde', 'amarelo', 'vermelho']).optional(),
   depende_de: z.array(z.string()).default([]),
   custo_estimado_brl: z.number().nonnegative().default(0),
-  parametros: z.record(z.unknown()).default({}),
+  parametros: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const esquemaPlano = z.object({

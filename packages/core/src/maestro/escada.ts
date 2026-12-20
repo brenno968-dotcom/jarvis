@@ -23,7 +23,7 @@ export const esquemaModelos = z.object({
       sonnet: z.string().min(1).default('claude-sonnet-5-5'),
       opus: z.string().min(1).default('claude-opus-5-5'),
     })
-    .default({}),
+    .prefault({}),
   /** finalidade → degrau. Finalidade fora do mapa usa a heurística. */
   por_finalidade: z.record(z.string(), degrau).default({ conversa: 'haiku', plano: 'sonnet', oferta: 'sonnet', proativo: 'sonnet', fatos: 'haiku' }),
   heuristica: z
@@ -44,9 +44,9 @@ export const esquemaModelos = z.object({
           codigo: z.array(z.string()).default(PALAVRAS_PADRAO.codigo),
           dinheiro: z.array(z.string()).default(PALAVRAS_PADRAO.dinheiro),
         })
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
   fallback: z
     .object({
       status_transitorios: z.array(z.number().int()).default([429, 500, 502, 503, 504, 529]),
@@ -56,7 +56,7 @@ export const esquemaModelos = z.object({
       backoff_maximo_ms: z.number().int().min(0).default(2000),
       max_trocas: z.number().int().min(0).default(2),
     })
-    .default({}),
+    .prefault({}),
 });
 export type ConfigModelos = z.infer<typeof esquemaModelos>;
 

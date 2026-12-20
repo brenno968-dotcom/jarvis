@@ -304,7 +304,7 @@ Qualquer item reprovado bloqueia o plano.
       "nivel_semaforo": "vermelho",
       "depende_de": [],
       "custo_estimado_brl": 0,
-      "parametros": { "email": "brenno.968+cadastros@gmail.com" }
+      "parametros": { "email": "cadastros@example.com" }
     }
   ]
 }
@@ -423,7 +423,7 @@ aprovacao:
 gmail:
   intervalo_verificacao_segundos: 4
   tempo_maximo_espera_minutos: 5
-  alias_cadastros: "brenno.968+cadastros@gmail.com"
+  alias_cadastros: "cadastros@example.com"
 
 navegador:
   provedor: browserbase
@@ -733,7 +733,7 @@ Acesso: OAuth com escopo `https://www.googleapis.com/auth/gmail.readonly`. O ref
 Atenção: numa conta Gmail pessoal, o app OAuth em modo de teste exige renovar o acesso a cada 7 dias; publicar o app com escopo de leitura de e-mail exige verificação do Google, que pode levar semanas. Decidir antes da Fase 2 (seção 29).
 
 Busca do código (fase inicial, por intervalo):
-- Alias de cadastros: `brenno.968+cadastros@gmail.com`.
+- Alias de cadastros: `cadastros@example.com`.
 - Consulta: `from:(remetente@plataforma.com) after:<unix_timestamp_do_inicio_da_acao>`.
 - Verifica a cada `intervalo_verificacao_segundos` enquanto a tarefa espera, até `tempo_maximo_espera_minutos` (depois avisa o Breno).
 - Extrai o código com expressão regular específica da plataforma (definida na receita), ex.: `\b\d{6}\b`.
@@ -918,7 +918,7 @@ O Claude (que constrói e mantém o Nexus) não consegue entrar nas telas dos si
 4. Tudo entra na `auditoria` do Jarvis e no registro de acessos LGPD do Nexus (`lgpd_acessos`), com o motivo.
 
 ### 28.4 Usuário do robô (um por empresa/sistema)
-- Nome: "Robô Nexus (programador)". E-mail próprio (alias do Breno, ex.: `brenno.968+robo@gmail.com`).
+- Nome: "Robô Nexus (programador)". E-mail próprio (alias do Breno, ex.: `cadastros@example.com`).
 - **Permissão limitada:** ver telas, conferir e testar. Sem mexer em dinheiro, sem busca aprofundada, sem apagar, sem trocar configuração de segurança.
 - Senha gerada e guardada só na Dory; troca periódica pela Dory.
 - Sem verificação por SMS (o robô não recebe código); compensado pelo acesso limitado, troca periódica da senha e auditoria. Se o sistema exigir código por e-mail, usa a leitura do Gmail (seção 21).

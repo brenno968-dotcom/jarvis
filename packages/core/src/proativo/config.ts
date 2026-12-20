@@ -15,7 +15,7 @@ export const esquemaProativo = z.object({
       fim_h: hora.default(7),
       fuso: z.string().min(1).default('America/Sao_Paulo'),
     })
-    .default({}),
+    .prefault({}),
   /** Máximo de propostas criadas por rodada (soma de todas as empresas). */
   max_propostas: z.number().int().min(0).default(3),
   /** Não repropõe o mesmo (título + ação) se já houve um nos últimos N dias (qualquer desfecho) ou se ainda está ativo. */
@@ -31,7 +31,7 @@ export const esquemaProativo = z.object({
       itens_por_secao: z.number().int().positive().default(8),
       chars_por_item: z.number().int().positive().default(300),
     })
-    .default({}),
+    .prefault({}),
 });
 export type ConfigProativo = z.infer<typeof esquemaProativo>;
 

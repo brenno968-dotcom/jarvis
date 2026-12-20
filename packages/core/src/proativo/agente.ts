@@ -9,8 +9,8 @@ export const esquemaProposta = z.object({
   motivo: z.string().trim().min(3).max(500),
   /** Ação/ferramenta (nome do semáforo, ex.: ler_metricas_campanha). Fora do semáforo vira vermelha. */
   acao: z.string().regex(/^[a-z0-9_]+$/).max(80),
-  args: z.record(z.unknown()).default({}),
-  negocio_id: z.string().uuid().nullish(),
+  args: z.record(z.string(), z.unknown()).default({}),
+  negocio_id: z.guid().nullish(),
   risco: z.enum(['baixo', 'medio', 'alto']),
   custo_estimado_brl: z.number().min(0).max(1_000_000),
 });

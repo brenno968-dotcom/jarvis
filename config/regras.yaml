@@ -84,7 +84,7 @@ aprovacao:
 gmail:
   intervalo_verificacao_segundos: 4
   tempo_maximo_espera_minutos: 5
-  alias_cadastros: "brenno.968+cadastros@gmail.com"
+  alias_cadastros: "cadastros@example.com"
 
 navegador:
   provedor: browserbase
