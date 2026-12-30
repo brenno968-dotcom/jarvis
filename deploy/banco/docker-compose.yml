@@ -1,0 +1,73 @@
+# Banco e login do Jarvis no VPS (item 5000 do Nexus). Instalado por deploy/banco/instalar.sh (nunca à mão).
+# Sem porta publicada: o banco só existe na rede jarvis-interna; o login sai pelo Caddy em https://jarvis.nexus-hub.api.br/auth/v1.
+name: jarvis-db
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg17
+    container_name: jarvis-db
+    restart: always
+    mem_limit: 512m
+    cpus: "1"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: jarvis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=96MB", "-c", "max_connections=60", "-c", "password_encryption=scram-sha-256"]
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jarvis"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [jarvis-interna]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    container_name: jarvis-auth
+    restart: always
+    mem_limit: 192m
+    cpus: "0.5"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      PORT: "9999"
+      API_EXTERNAL_URL: ${PUBLIC_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_DB_PASSWORD}@jarvis-db:5432/jarvis?search_path=auth
+      GOTRUE_SITE_URL: ${PUBLIC_URL}
+      GOTRUE_URI_ALLOW_LIST: ${PUBLIC_URL}/**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /verify
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Jarvis: seu link para entrar"
+      GOTRUE_SMTP_HOST: smtp.resend.com
+      GOTRUE_SMTP_PORT: "465"
+      GOTRUE_SMTP_USER: resend
+      GOTRUE_SMTP_PASS: ${SMTP_PASS}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_REMETENTE}
+      GOTRUE_SMTP_SENDER_NAME: Jarvis
+      GOTRUE_LOG_LEVEL: warn
+    networks: [jarvis-interna, evolution_default]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  jarvis-interna:
+    external: true
+  evolution_default:
+    external: true

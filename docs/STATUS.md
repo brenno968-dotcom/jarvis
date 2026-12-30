@@ -1,5 +1,14 @@
 # Jarvis — Relatório de passagem (STATUS)
 
+> **30/12/2026 (item 5000 do Nexus): banco e login do Jarvis fora do Supabase, no VPS.** Ordem do Breno: eliminar o Supabase.
+> - Banco: contêiner `jarvis-db` (Postgres 17 + pgvector), banco `jarvis`, só na rede `jarvis-interna`, sem porta publicada. Separado do `nexus-db`.
+> - Login do painel: contêiner `jarvis-auth` (GoTrue, o mesmo programa que o Supabase usa), em `https://jarvis.nexus-hub.api.br/auth/v1` pelo Caddy. Continua por link no e-mail, enviado pelo Resend. As variáveis `NEXT_PUBLIC_SUPABASE_*` mantêm o nome, mas apontam para o VPS.
+> - Instalar ou atualizar: `sudo bash deploy/banco/instalar.sh`. Configuração em `/opt/jarvis/banco/env` (600).
+> - Cópia de segurança: `jarvis-copia.timer`, 05h20, em `/opt/jarvis/banco/copias` (3 diárias e 4 semanais). Restauração provada em 30/12.
+> - Migration nova: `docker exec -i jarvis-db psql -U postgres -d jarvis -v ON_ERROR_STOP=1 < supabase/migrations/<arquivo>.sql`.
+> - Conferido na troca: 31 tabelas e 1.742 linhas iguais (soma de verificação), 13 s parado, conversa "Jarvis status" pelo Nexus respondendo.
+> - Os trechos abaixo que falam do banco no Supabase são histórico.
+
 > **20/12/2026 (item 4484 do Nexus):** Next.js do painel de 15.5.29 para 15.5.31, com a correção oficial de segurança de 15/12/2026. Só o `next` e as peças dele mudaram. Volta: imagem `jarvis-painel:rollback-4484` no VPS.
 >
 > **Repositório público, por decisão do Breno (20/12/2026).** `npm run lint` (e o CI) reprova se achar chave, senha ou token no código (`scripts/senhas.sh`, gitleaks). A `zod` passou para 4.6.7, também por segurança.
