@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Painel do Jarvis no VPS (item 369 do Nexus). Roda como root no VPS. Instala e também ATUALIZA (rodar de novo = publicar).
 #   curl -fsSL https://raw.githubusercontent.com/brenno968-dotcom/jarvis/main/deploy/instalar-painel.sh \
-#     | SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON=<chave anon, pública> EMAILS=<e-mail do Breno> bash
+#     | SUPABASE_URL=https://jarvis.nexus-hub.api.br SUPABASE_ANON=<chave anon, pública> EMAILS=<e-mail do Breno> bash
+# (item 5000: o login e o banco são do próprio VPS, instalados por deploy/banco/instalar.sh; os nomes SUPABASE_* ficaram)
 # (as 3 variáveis só são pedidas na PRIMEIRA vez; depois ficam em /opt/jarvis/painel.env)
 #
 # Segredos: mesmo padrão do worker (arquivo 600 em /opt/jarvis). Na primeira vez o painel.env é montado assim:
@@ -91,7 +92,7 @@ docker start jarvis-painel >/dev/null
 echo "== 5. Domínio no Caddy ($DOMINIO)"
 if ! grep -q '>>> Jarvis' "$CADDYFILE"; then
   cp -a "$CADDYFILE" "$CADDYFILE.bak-$(date +%Y%m%d%H%M)"
-  printf '\n# >>> Jarvis (item 369) — painel do Jarvis (container jarvis-painel)\n%s {\n\tencode zstd gzip\n\treverse_proxy jarvis-painel:3100\n}\n# <<< Jarvis\n' "$DOMINIO" >> "$CADDYFILE"
+  printf '\n# >>> Jarvis (item 369) — painel do Jarvis (container jarvis-painel)\n%s {\n\tencode zstd gzip\n\thandle_path /auth/v1/* {\n\t\treverse_proxy jarvis-auth:9999\n\t}\n\thandle {\n\t\treverse_proxy jarvis-painel:3100\n\t}\n}\n# <<< Jarvis\n' "$DOMINIO" >> "$CADDYFILE"
 fi
 docker exec "$CADDY" caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 || erro "Caddy inválido: restaure $CADDYFILE.bak-* e rode 'docker exec $CADDY caddy reload --config /etc/caddy/Caddyfile'"
 docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile >/dev/null
