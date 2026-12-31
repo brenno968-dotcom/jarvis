@@ -138,6 +138,8 @@ export interface OpcoesCerebroAnthropic {
   chave: string;
   modelo?: string;
   fetchImpl?: typeof fetch;
+  /** Chave da outra conta, usada quando a principal está sem saldo. Padrão: JARVIS_CORE_ANTHROPIC_API_KEY_RESERVA. */
+  chaveReserva?: string;
   /** Telemetria por chamada (item 791). Sem gravador, nada é gravado. Falha do gravador nunca derruba a chamada. */
   gravador?: GravadorLlm;
   /** Contexto padrão da telemetria (a chamada pode sobrescrever). */
@@ -159,6 +161,9 @@ export interface OpcoesCerebroAnthropic {
 
 const URL_MENSAGENS = 'https://api.anthropic.com/v1/messages';
 
+/** Só a conta sem saldo ou a chave recusada passam para a outra conta (item 5089); erro do pedido ou sobrecarga, não. */
+const contaSemUso = (e: unknown) => e instanceof ErroHttp && (e.status === 401 || /credit balance|billing/i.test(e.erro.mensagem));
+
 /**
  * Chama /v1/messages medindo latência e lendo `usage`; grava a telemetria em segundo plano
  * (também quando a chamada falha) e devolve a resposta ou repete o erro original.
@@ -176,12 +181,18 @@ async function chamarMensagens<T extends { usage?: UsoAnthropic; stop_reason?: s
   const ini = agora();
   const ctx = { ...o.contexto, ...contexto };
   try {
-    const r = await requisitarJson<T>(URL_MENSAGENS, {
-      metodo: 'POST',
-      fetchImpl: o.fetchImpl,
-      cabecalhos: { 'x-api-key': o.chave, 'anthropic-version': '2023-06-01' },
-      corpo: { model: modelo, ...corpo },
-      timeoutMs,
+    const pedir = (chave: string) =>
+      requisitarJson<T>(URL_MENSAGENS, {
+        metodo: 'POST',
+        fetchImpl: o.fetchImpl,
+        cabecalhos: { 'x-api-key': chave, 'anthropic-version': '2023-06-01' },
+        corpo: { model: modelo, ...corpo },
+        timeoutMs,
+      });
+    const reserva = o.chaveReserva ?? process.env.JARVIS_CORE_ANTHROPIC_API_KEY_RESERVA;
+    const r = await pedir(o.chave).catch((e: unknown) => {
+      if (!reserva || reserva === o.chave || !contaSemUso(e)) throw e;
+      return pedir(reserva);
     });
     void registrarChamada(o.gravador, () =>
       montarChamada({ modelo, contexto: ctx, finalidadePadrao, uso: r?.usage, latenciaMs: agora() - ini, statusHttp: 200, stopReason: r?.stop_reason, fallbackDe }),

@@ -51,7 +51,7 @@ print(u.urlunsplit((p.scheme, "%s:%s@%s" % (u.quote(usuario, safe="."), os.envir
     echo "JARVIS_PAINEL_SEGREDO_COOKIE=$(openssl rand -hex 32)"
     echo "JARVIS_PAINEL_URL=https://$DOMINIO"
     echo "JARVIS_NEXUS_URL=https://nexus-hub.api.br"
-    for n in JARVIS_CORE_APROVACAO_SEGREDO JARVIS_CORE_NEXUS_WEBHOOK_SEGREDO JARVIS_NUMEROS_AUTORIZADOS JARVIS_CORE_NEXUS_AVISOS_URL JARVIS_CORE_ANTHROPIC_API_KEY; do
+    for n in JARVIS_CORE_APROVACAO_SEGREDO JARVIS_CORE_NEXUS_WEBHOOK_SEGREDO JARVIS_NUMEROS_AUTORIZADOS JARVIS_CORE_NEXUS_AVISOS_URL JARVIS_CORE_ANTHROPIC_API_KEY JARVIS_CORE_ANTHROPIC_API_KEY_RESERVA; do
       v=$(valor "$n" "$WENV"); [ -n "$v" ] && echo "$n=$v" || echo "   (o worker.env não tem $n)" >&2
     done
   } > "$PENV"
